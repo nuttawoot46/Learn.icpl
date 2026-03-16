@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:*)",
+      "Bash(ls:*)",
+      "Bash(npm view:*)",
+      "Bash(npm install:*)",
+      "Bash(npm ls:*)",
+      "Bash(find:*)",
+      "Bash(npx tsc:*)",
+      "Bash(dir:*)",
+      "WebFetch(domain:mooc.chula.ac.th)",
+      "Bash(if exist \"c:\\\\Users\\\\Nuttawoot.S\\\\OneDrive - I C P Ladda Co., Ltd\\\\Desktop\\\\Work\\\\LMS\\\\edupulse-lms\\\\.next\\\\diagnostics\" rmdir /s /q \"c:\\\\Users\\\\Nuttawoot.S\\\\OneDrive - I C P Ladda Co., Ltd\\\\Desktop\\\\Work\\\\LMS\\\\edupulse-lms\\\\.next\\\\diagnostics\")",
+      "Bash(curl:*)",
+      "Bash(rd:*)",
+      "Bash(powershell:*)",
+      "Bash(npx vite build)",
+      "WebFetch(domain:mooc.ac.th)",
+      "WebFetch(domain:www.mooc.ac.th)",
+      "WebFetch(domain:thaimooc.ac.th)",
+      "Bash(git remote add:*)",
+      "Bash(git add:*)",
+      "Bash(git rm:*)"
+    ]
+  }
+}

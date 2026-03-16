@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse Dashboard — Option 1: Classic Overview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Comic Sans MS", "Chalkboard SE", cursive; background: #f5f5f5; color: #333; font-size: 13px; }
+
+    .wireframe-header {
+      background: #fff; border-bottom: 2px solid #333; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .wireframe-header h1 { font-size: 18px; font-weight: bold; }
+    .wireframe-header .badge { background: #333; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 11px; }
+
+    /* App Shell */
+    .app-shell { display: flex; height: calc(100vh - 55px); }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px; flex-shrink: 0; background: #fff;
+      border-right: 2px dashed #999; display: flex; flex-direction: column; padding: 12px 0;
+      position: relative;
+    }
+    .sidebar-logo {
+      padding: 10px 14px 14px; border-bottom: 1px dashed #ccc;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sidebar-logo .logo-box { width: 34px; height: 34px; border: 2px solid #333; border-radius: 6px; background: #e8e8e8; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; }
+    .sidebar-logo .logo-text { font-weight: bold; font-size: 13px; line-height: 1.2; }
+    .sidebar-logo .logo-text small { display: block; font-size: 9px; color: #666; font-weight: normal; }
+    .sidebar-search { margin: 8px 10px; border: 1.5px dashed #999; border-radius: 6px; padding: 7px 10px; color: #999; font-size: 11px; }
+    .sidebar-section-label { font-size: 9px; font-weight: bold; color: #999; text-transform: uppercase; letter-spacing: 1px; padding: 8px 14px 4px; }
+    .sidebar-item { padding: 8px 14px; display: flex; align-items: center; gap: 8px; border-radius: 6px; margin: 1px 6px; cursor: pointer; }
+    .sidebar-item.active { background: #e8e8e8; font-weight: bold; }
+    .sidebar-item .icon { width: 16px; height: 16px; border: 1.5px solid #666; border-radius: 3px; background: #ddd; flex-shrink: 0; }
+    .sidebar-item.active .icon { background: #999; }
+    .sidebar-footer { margin-top: auto; border-top: 1px dashed #ccc; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+    .sidebar-footer .avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #999; background: #ddd; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; flex-shrink: 0; }
+    .sidebar-footer .info { flex: 1; min-width: 0; }
+    .sidebar-footer .info p { font-size: 11px; font-weight: bold; }
+    .sidebar-footer .info small { font-size: 9px; color: #666; }
+    .sidebar-footer .sign-out { font-size: 9px; color: #999; border: 1px dashed #ccc; border-radius: 4px; padding: 2px 6px; }
+
+    /* Main Content */
+    .main-content { flex: 1; overflow-y: auto; background: #f5f5f5; padding: 24px; }
+
+    /* Overdue Banner */
+    .overdue-banner {
+      border: 2px dashed #999; border-radius: 8px; background: #e8e8e8;
+      padding: 10px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .overdue-banner .warn-icon { width: 20px; height: 20px; border: 2px solid #555; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; flex-shrink: 0; }
+    .overdue-banner .text { font-size: 12px; flex: 1; }
+    .overdue-banner .cta { font-size: 11px; font-weight: bold; border: 1.5px solid #555; border-radius: 4px; padding: 3px 10px; }
+
+    /* Page Title Row */
+    .page-title-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+    .page-title-row h2 { font-size: 22px; font-weight: bold; }
+    .page-title-row .date-label { font-size: 11px; color: #666; }
+
+    /* KPI Cards Row */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .kpi-card { background: #fff; border: 2px solid #ccc; border-radius: 10px; padding: 16px; position: relative; }
+    .kpi-card .kpi-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .kpi-card .kpi-value { font-size: 28px; font-weight: bold; line-height: 1; margin-bottom: 6px; }
+    .kpi-card .kpi-sub { font-size: 10px; color: #888; }
+    .kpi-card .kpi-icon { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; background: #e8e8e8; border: 1.5px solid #bbb; border-radius: 6px; }
+    .kpi-card .kpi-bar { margin-top: 10px; height: 6px; background: #e8e8e8; border-radius: 3px; overflow: hidden; }
+    .kpi-card .kpi-bar-fill { height: 100%; background: #999; border-radius: 3px; }
+    .kpi-card.alert-card { border-style: dashed; border-color: #999; background: #f0f0f0; }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 1fr 280px; gap: 18px; }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .side-col { display: flex; flex-direction: column; gap: 18px; }
+
+    /* Section Header */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .section-header h3 { font-size: 15px; font-weight: bold; }
+    .section-header a { font-size: 11px; color: #555; border: 1px dashed #bbb; border-radius: 4px; padding: 3px 8px; }
+
+    /* Track Cards Grid */
+    .tracks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .track-card { background: #fff; border: 2px solid #ccc; border-radius: 10px; overflow: hidden; position: relative; }
+    .track-img { height: 90px; background: #ddd; border-bottom: 1px dashed #bbb; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #888; position: relative; }
+    .track-badge { position: absolute; top: 8px; left: 8px; font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px; background: #e0e0e0; border: 1px solid #bbb; }
+    .track-badge.required { background: #e8e8e8; }
+    .track-body { padding: 12px; }
+    .track-body h4 { font-size: 12px; font-weight: bold; margin-bottom: 8px; line-height: 1.3; }
+    .progress-row { display: flex; justify-content: space-between; font-size: 10px; color: #666; margin-bottom: 4px; }
+    .progress-bar { height: 6px; background: #e8e8e8; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #888; border-radius: 3px; }
+    .track-footer { padding: 8px 12px; border-top: 1px dashed #e0e0e0; font-size: 10px; color: #888; display: flex; align-items: center; gap: 4px; }
+
+    /* Milestones / Upcoming */
+    .widget-card { background: #fff; border: 2px solid #ccc; border-radius: 10px; padding: 16px; }
+    .activity-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #eee; }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot { width: 18px; height: 18px; border-radius: 50%; background: #ddd; border: 2px solid #999; flex-shrink: 0; margin-top: 1px; }
+    .activity-dot.done { background: #aaa; }
+    .activity-text p { font-size: 11px; color: #555; line-height: 1.4; }
+    .activity-text small { font-size: 9px; color: #999; }
+
+    /* Upcoming Meetings */
+    .meeting-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #eee; }
+    .meeting-item:last-child { border-bottom: none; }
+    .meeting-date { width: 36px; height: 36px; border: 2px solid #bbb; border-radius: 6px; background: #e8e8e8; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .meeting-date .day { font-size: 14px; font-weight: bold; line-height: 1; }
+    .meeting-date .month { font-size: 8px; color: #666; }
+    .meeting-info p { font-size: 11px; font-weight: bold; }
+    .meeting-info small { font-size: 9px; color: #777; }
+
+    /* Quick Links */
+    .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-link { background: #f0f0f0; border: 1.5px dashed #bbb; border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 10px; font-weight: bold; color: #555; }
+    .quick-link .ql-icon { width: 20px; height: 20px; background: #ddd; border: 1.5px solid #bbb; border-radius: 4px; margin: 0 auto 5px; }
+
+    /* Component badge helpers */
+    .comp-wrapper { position: relative; }
+    .comp-badge { position: absolute; top: -8px; right: -4px; z-index: 20; padding: 2px 6px; border-radius: 3px; font-size: 9px; font-family: Arial, sans-serif; font-weight: bold; pointer-events: none; white-space: nowrap; }
+    .comp-badge.reuse { background: #4CAF50; color: #fff; }
+    .comp-badge.new { background: #FF9800; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Wireframe Header -->
+  <div class="wireframe-header">
+    <div>
+      <h1>🖊 EduPulse LMS — Employee Dashboard</h1>
+      <div style="font-size:11px;color:#666;margin-top:2px;">Option 1: Classic Overview — KPI cards + Track grid + Activity sidebar</div>
+    </div>
+    <span class="badge">Mid-fidelity Wireframe</span>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <!-- REUSABLE: Sidebar from src/components/layout/sidebar.tsx -->
+    <div class="sidebar comp-wrapper">
+      <span class="comp-badge reuse" style="top:4px;right:4px;" title="src/components/layout/sidebar.tsx">[REUSE] Sidebar</span>
+
+      <div class="sidebar-logo">
+        <div class="logo-box">ICPL</div>
+        <div class="logo-text">EduPulse <strong>LMS</strong><small>แพลตฟอร์มการเรียนรู้</small></div>
+        <!-- REUSABLE: NotificationBell from src/components/notifications/notification-bell.tsx -->
+        <div class="comp-wrapper" style="margin-left:auto">
+          <div style="width:24px;height:24px;border:2px solid #bbb;border-radius:50%;background:#e8e8e8;display:flex;align-items:center;justify-content:center;font-size:11px;">🔔</div>
+          <span class="comp-badge reuse" style="top:-6px;right:-6px;" title="src/components/notifications/notification-bell.tsx">[REUSE] Bell</span>
+        </div>
+      </div>
+
+      <!-- REUSABLE: GlobalSearch from src/components/search/global-search.tsx -->
+      <div class="comp-wrapper" style="margin:8px 10px;">
+        <div class="sidebar-search">🔍 ค้นหา...</div>
+        <span class="comp-badge reuse" style="top:-6px;right:-6px;" title="src/components/search/global-search.tsx">[REUSE] Search</span>
+      </div>
+
+      <div class="sidebar-section-label">การเรียนรู้</div>
+      <div class="sidebar-item active">
+        <div class="icon"></div> แดชบอร์ด
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div> คลังความรู้
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div> การฝึกอบรมของฉัน
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div> บทเรียน
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar">สม</div>
+        <div class="info">
+          <p>สมชาย ใจดี</p>
+          <small>พนักงานฝึกอบรม</small>
+        </div>
+        <div class="sign-out">↩</div>
+      </div>
+    </div>
+    <!-- END SIDEBAR -->
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- Overdue Banner -->
+      <!-- REUSABLE: OverdueBanner from src/components/ui/overdue-banner.tsx -->
+      <div class="overdue-banner comp-wrapper">
+        <span class="comp-badge reuse" style="top:-6px;right:-4px;" title="src/components/ui/overdue-banner.tsx">[REUSE] OverdueBanner</span>
+        <div class="warn-icon">!</div>
+        <div class="text"><strong>คุณมี 2 หลักสูตรที่เกินกำหนดส่ง</strong> — กรุณาดำเนินการโดยด่วน</div>
+        <div class="cta">ดูรายละเอียด →</div>
+      </div>
+
+      <!-- Page Title -->
+      <div class="page-title-row">
+        <div>
+          <h2>สวัสดี, สมชาย! 👋</h2>
+          <div class="date-label">วันอังคาร, 10 มีนาคม 2026 • สัปดาห์ที่ 10</div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Row -->
+      <!-- NEW COMPONENT: StatCard to be created at src/components/dashboard/stat-card.tsx -->
+      <div class="kpi-row">
+        <div class="kpi-card comp-wrapper">
+          <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/stat-card.tsx">[NEW] StatCard</span>
+          <div class="kpi-icon"></div>
+          <div class="kpi-label">หลักสูตรที่กำลังเรียน</div>
+          <div class="kpi-value">3</div>
+          <div class="kpi-sub">+1 จากสัปดาห์ที่แล้ว</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" style="width:60%"></div></div>
+        </div>
+
+        <div class="kpi-card comp-wrapper">
+          <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/stat-card.tsx">[NEW] StatCard</span>
+          <div class="kpi-icon"></div>
+          <div class="kpi-label">เสร็จสิ้นแล้ว</div>
+          <div class="kpi-value">5</div>
+          <div class="kpi-sub">จากทั้งหมด 8 หลักสูตร</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" style="width:62%"></div></div>
+        </div>
+
+        <div class="kpi-card alert-card comp-wrapper">
+          <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/stat-card.tsx">[NEW] StatCard</span>
+          <div class="kpi-icon"></div>
+          <div class="kpi-label">เกินกำหนดส่ง</div>
+          <div class="kpi-value">2</div>
+          <div class="kpi-sub" style="color:#666;">ต้องดำเนินการโดยด่วน</div>
+        </div>
+
+        <div class="kpi-card comp-wrapper">
+          <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/stat-card.tsx">[NEW] StatCard</span>
+          <div class="kpi-icon"></div>
+          <div class="kpi-label">คะแนนสะสม (XP)</div>
+          <div class="kpi-value">1,240</div>
+          <div class="kpi-sub">อันดับที่ 3 ในทีม</div>
+        </div>
+      </div>
+
+      <!-- Main 2-column Grid -->
+      <div class="main-grid">
+        <div class="main-col">
+
+          <!-- Training Tracks Section -->
+          <div>
+            <div class="section-header">
+              <h3>หลักสูตรฝึกอบรมของฉัน</h3>
+              <a href="#">ดูทั้งหมด →</a>
+            </div>
+
+            <!-- REUSABLE: Track cards reuse existing pattern from src/pages/dashboard.tsx -->
+            <div class="tracks-grid">
+
+              <div class="track-card comp-wrapper">
+                <span class="comp-badge reuse" style="top:4px;right:4px;" title="src/pages/dashboard.tsx (track card pattern)">[REUSE] TrackCard</span>
+                <div class="track-img">
+                  [รูปภาพหลักสูตร 200x90]
+                  <div class="track-badge required">บังคับ</div>
+                </div>
+                <div class="track-body">
+                  <h4>การปฏิบัติงานในองค์กร (OJT)</h4>
+                  <div class="progress-row"><span>ความคืบหน้า</span><span>72%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+                </div>
+                <div class="track-footer">📅 กำหนดส่ง: 25 มี.ค. 2026</div>
+              </div>
+
+              <div class="track-card comp-wrapper">
+                <span class="comp-badge reuse" style="top:4px;right:4px;" title="src/pages/dashboard.tsx (track card pattern)">[REUSE] TrackCard</span>
+                <div class="track-img">
+                  [รูปภาพหลักสูตร 200x90]
+                  <div class="track-badge">กำลังเรียน</div>
+                </div>
+                <div class="track-body">
+                  <h4>ทักษะความปลอดภัยในสถานที่ทำงาน</h4>
+                  <div class="progress-row"><span>ความคืบหน้า</span><span>45%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+                </div>
+                <div class="track-footer">📅 กำหนดส่ง: 15 เม.ย. 2026</div>
+              </div>
+
+              <div class="track-card comp-wrapper">
+                <span class="comp-badge reuse" style="top:4px;right:4px;" title="src/pages/dashboard.tsx (track card pattern)">[REUSE] TrackCard</span>
+                <div class="track-img" style="background:#f0f0f0">
+                  [รูปภาพหลักสูตร 200x90]
+                  <div class="track-badge required" style="background:#bbb;color:#fff;">เกินกำหนด</div>
+                </div>
+                <div class="track-body">
+                  <h4>กฎหมายแรงงานและข้อบังคับ</h4>
+                  <div class="progress-row"><span>ความคืบหน้า</span><span style="color:#555;font-weight:bold;">20%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:20%;background:#aaa"></div></div>
+                </div>
+                <div class="track-footer" style="color:#555;">⚠️ เกินกำหนดส่ง 5 วัน</div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Modules in Progress -->
+          <div>
+            <div class="section-header">
+              <h3>บทเรียนที่กำลังเรียน</h3>
+              <a href="#">ดูทั้งหมด →</a>
+            </div>
+            <!-- NEW COMPONENT: ModuleProgressRow -->
+            <div class="widget-card comp-wrapper" style="padding:8px 0">
+              <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/module-progress-row.tsx">[NEW] ModuleProgressRow</span>
+              <div style="display:flex;flex-direction:column;gap:0">
+
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px dashed #eee;">
+                  <div style="width:36px;height:36px;border:2px solid #bbb;border-radius:8px;background:#e8e8e8;flex-shrink:0;"></div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:bold;">บทที่ 3: กระบวนการผลิต</div>
+                    <div style="font-size:10px;color:#777;">การปฏิบัติงานในองค์กร (OJT)</div>
+                  </div>
+                  <div style="width:80px;">
+                    <div style="height:5px;background:#e8e8e8;border-radius:3px;overflow:hidden;margin-bottom:3px;"><div style="width:60%;height:100%;background:#888;border-radius:3px"></div></div>
+                    <div style="font-size:9px;color:#888;text-align:right;">60%</div>
+                  </div>
+                  <div style="font-size:10px;font-weight:bold;border:1.5px solid #bbb;border-radius:4px;padding:3px 8px;color:#555;">เรียนต่อ →</div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px dashed #eee;">
+                  <div style="width:36px;height:36px;border:2px solid #bbb;border-radius:8px;background:#e8e8e8;flex-shrink:0;"></div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:bold;">บทที่ 1: ความปลอดภัยเบื้องต้น</div>
+                    <div style="font-size:10px;color:#777;">ทักษะความปลอดภัยในสถานที่ทำงาน</div>
+                  </div>
+                  <div style="width:80px;">
+                    <div style="height:5px;background:#e8e8e8;border-radius:3px;overflow:hidden;margin-bottom:3px;"><div style="width:30%;height:100%;background:#888;border-radius:3px"></div></div>
+                    <div style="font-size:9px;color:#888;text-align:right;">30%</div>
+                  </div>
+                  <div style="font-size:10px;font-weight:bold;border:1.5px solid #bbb;border-radius:4px;padding:3px 8px;color:#555;">เรียนต่อ →</div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;">
+                  <div style="width:36px;height:36px;border:2px solid #bbb;border-radius:8px;background:#e8e8e8;flex-shrink:0;"></div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:bold;">แบบทดสอบ: กฎหมายแรงงาน ชุดที่ 1</div>
+                    <div style="font-size:10px;color:#777;">กฎหมายแรงงานและข้อบังคับ</div>
+                  </div>
+                  <div style="width:80px;">
+                    <div style="height:5px;background:#e8e8e8;border-radius:3px;overflow:hidden;margin-bottom:3px;"><div style="width:0%;height:100%;background:#888;border-radius:3px"></div></div>
+                    <div style="font-size:9px;color:#888;text-align:right;">ยังไม่เริ่ม</div>
+                  </div>
+                  <div style="font-size:10px;font-weight:bold;border:1.5px dashed #999;border-radius:4px;padding:3px 8px;color:#777;background:#f5f5f5;">เริ่มเลย →</div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end main-col -->
+
+        <!-- SIDE COLUMN -->
+        <div class="side-col">
+
+          <!-- Activity Feed -->
+          <!-- REUSABLE: Activity feed from src/pages/dashboard.tsx (activity section) -->
+          <div class="widget-card comp-wrapper">
+            <span class="comp-badge reuse" style="top:-8px;right:-4px;" title="src/pages/dashboard.tsx (activity feed section)">[REUSE] ActivityFeed</span>
+            <div class="section-header" style="margin-bottom:10px">
+              <h3 style="font-size:13px">กิจกรรมล่าสุด</h3>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot done"></div>
+              <div class="activity-text">
+                <p>เสร็จสิ้นบทที่ 2: การตลาดดิจิทัล</p>
+                <small>วันนี้ 10:30 น.</small>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot done"></div>
+              <div class="activity-text">
+                <p>ผ่านแบบทดสอบด้วยคะแนน 88%</p>
+                <small>เมื่อวาน 14:15 น.</small>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot"></div>
+              <div class="activity-text">
+                <p>อัพโหลดหลักฐาน OJT สำเร็จ</p>
+                <small>8 มี.ค. 2026</small>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot"></div>
+              <div class="activity-text">
+                <p>เริ่มหลักสูตรความปลอดภัย</p>
+                <small>6 มี.ค. 2026</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Meetings -->
+          <!-- NEW COMPONENT: UpcomingMeetings widget -->
+          <div class="widget-card comp-wrapper">
+            <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/upcoming-meetings.tsx">[NEW] UpcomingMeetings</span>
+            <div class="section-header" style="margin-bottom:10px">
+              <h3 style="font-size:13px">การประชุมที่กำลังจะมาถึง</h3>
+              <a href="#" style="font-size:10px;color:#666;border:1px dashed #bbb;border-radius:3px;padding:2px 6px;">ดูทั้งหมด</a>
+            </div>
+            <div class="meeting-item">
+              <div class="meeting-date">
+                <div class="day">12</div>
+                <div class="month">มี.ค.</div>
+              </div>
+              <div class="meeting-info">
+                <p>ประชุมทีม OJT รอบที่ 2</p>
+                <small>09:00–10:30 น. • Microsoft Teams</small>
+              </div>
+            </div>
+            <div class="meeting-item">
+              <div class="meeting-date">
+                <div class="day">15</div>
+                <div class="month">มี.ค.</div>
+              </div>
+              <div class="meeting-info">
+                <p>เช็คอินกับหัวหน้างาน</p>
+                <small>14:00–15:00 น. • ห้องประชุม A</small>
+              </div>
+            </div>
+            <div class="meeting-item" style="border:none">
+              <div class="meeting-date">
+                <div class="day">20</div>
+                <div class="month">มี.ค.</div>
+              </div>
+              <div class="meeting-info">
+                <p>สัมมนาออนไลน์: Safety Workshop</p>
+                <small>13:00–16:00 น. • Zoom</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <!-- NEW COMPONENT: QuickLinks widget -->
+          <div class="widget-card comp-wrapper">
+            <span class="comp-badge new" style="top:-8px;right:-4px;" title="src/components/dashboard/quick-links.tsx">[NEW] QuickLinks</span>
+            <div class="section-header" style="margin-bottom:10px">
+              <h3 style="font-size:13px">ทางลัด</h3>
+            </div>
+            <div class="quick-links">
+              <div class="quick-link">
+                <div class="ql-icon"></div>
+                อัพโหลดหลักฐาน
+              </div>
+              <div class="quick-link">
+                <div class="ql-icon"></div>
+                คลังความรู้
+              </div>
+              <div class="quick-link">
+                <div class="ql-icon"></div>
+                ไทม์ไลน์
+              </div>
+              <div class="quick-link">
+                <div class="ql-icon"></div>
+                จองการประชุม
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end side-col -->
+      </div><!-- end main-grid -->
+
+    </div><!-- end main-content -->
+  </div><!-- end app-shell -->
+
+  <!-- Legend -->
+  <div style="position:fixed;bottom:12px;right:12px;background:#fff;border:2px solid #ccc;border-radius:8px;padding:10px 14px;font-size:10px;font-family:Arial,sans-serif;z-index:100;">
+    <div style="font-weight:bold;margin-bottom:6px;">Component Legend</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span style="background:#4CAF50;color:#fff;padding:1px 5px;border-radius:2px;font-size:9px;">[REUSE]</span> Existing component</div>
+    <div style="display:flex;align-items:center;gap:6px;"><span style="background:#FF9800;color:#fff;padding:1px 5px;border-radius:2px;font-size:9px;">[NEW]</span> New component needed</div>
+  </div>
+
+</body>
+</html>

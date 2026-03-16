@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* ===== ICP Design System Tokens ===== */
+
+  /* Primary Colors (ICPL Brand - Pantone 286 C) */
+  --color-primary: #004F9F;
+  --color-primary-50: #E6F0FA;
+  --color-primary-100: #CCE0F5;
+  --color-primary-200: #99C1EB;
+  --color-primary-300: #66A2E0;
+  --color-primary-400: #3383D6;
+  --color-primary-500: #004F9F;
+  --color-primary-600: #003F7F;
+  --color-primary-700: #002F5F;
+  --color-primary-800: #002040;
+  --color-primary-900: #001020;
+
+  /* Secondary Colors (Cyan/Teal) */
+  --color-cyan-50: #E6F9F9;
+  --color-cyan-100: #CDF3F4;
+  --color-cyan-200: #9BE7E9;
+  --color-cyan-300: #69DBDE;
+  --color-cyan-400: #37CFD3;
+  --color-cyan-500: #33BDC1;
+  --color-cyan-600: #29979A;
+  --color-cyan-700: #1F7174;
+  --color-cyan-800: #144B4D;
+  --color-cyan-900: #0A2627;
+
+  /* Grey (Neutral) */
+  --color-grey-50: #F1F2F4;
+  --color-grey-100: #E3E5E8;
+  --color-grey-200: #C7CBD1;
+  --color-grey-300: #ABB1BA;
+  --color-grey-400: #8F97A3;
+  --color-grey-500: #707A8F;
+  --color-grey-600: #5A6272;
+  --color-grey-700: #434956;
+  --color-grey-800: #2D3139;
+  --color-grey-900: #16181D;
+
+  /* Black */
+  --color-black-500: #14181F;
+
+  /* Semantic Colors */
+  --color-icp-red-50: #FCEEEA;
+  --color-icp-red-500: #E3562B;
+  --color-icp-green-50: #E6F7ED;
+  --color-icp-green-500: #1DAF55;
+  --color-icp-yellow-50: #FEF9E6;
+  --color-icp-yellow-500: #F5C518;
+  --color-icp-orange-500: #E98305;
+  --color-icp-purple-500: #8B5CF6;
+
+  /* Backgrounds */
+  --color-background-light: #f6f6f8;
+  --color-background-dark: #101622;
+
+  /* Typography */
+  --font-sans: "Public Sans", sans-serif;
+
+  /* Border Radius (ICP: 10px default) */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+}
+
+body {
+  font-family: "Public Sans", sans-serif;
+  background: var(--color-background-light);
+  color: var(--color-black-500);
+}
+
+/* Sidebar navigation link */
+.sidebar-link {
+  transition: all 0.15s ease;
+}
+.sidebar-link:hover {
+  background: rgba(0, 79, 159, 0.06);
+}
+.sidebar-link.active {
+  background: rgba(0, 79, 159, 0.1);
+  color: #004F9F;
+}
+.sidebar-link.active svg {
+  color: #004F9F;
+}
+
+/* Page transitions */
+.page-enter {
+  animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Loading spinner */
+.loader {
+  border: 3px solid #e2e8f0;
+  border-top: 3px solid #004F9F;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Custom scrollbar */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #C7CBD1; border-radius: 3px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #8F97A3; }
